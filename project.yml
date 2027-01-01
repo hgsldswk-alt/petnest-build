@@ -1,0 +1,120 @@
+name: PetNest
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: zh-Hans
+  knownRegions: [zh-Hans, en]
+settings:
+  base:
+    # 示例标识。真机签名前换成自己的 App ID，并给两个目标开通同一个 App Group。
+    APP_ID: com.hgsldswk.petnest
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  PetNest:
+    platform: iOS
+    type: application
+    # public_files 按行提取顶层目录，不能改成行内数组。
+    sources:
+      - path: App
+      - path: Shared
+    dependencies:
+      - target: NestWidgets
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+    entitlements:
+      path: App/PetNest.entitlements
+      properties:
+        com.apple.security.application-groups: ["group.$(APP_ID)"]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 锁屏小宠
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations: {}
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        PetGroupIdentifier: group.$(APP_ID)
+        PetSigningAllowed: $(CODE_SIGNING_ALLOWED)
+        NSSupportsLiveActivities: true
+        CFBundleURLTypes:
+          - CFBundleURLName: $(APP_ID).home
+            CFBundleURLSchemes: [petnest]
+  NestWidgets:
+    platform: iOS
+    type: app-extension
+    sources:
+      - path: Widgets
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widgets
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
+        SKIP_INSTALL: YES
+    entitlements:
+      path: Widgets/NestWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: ["group.$(APP_ID)"]
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: 团子的小窝
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        PetGroupIdentifier: group.$(APP_ID)
+        PetSigningAllowed: $(CODE_SIGNING_ALLOWED)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  PetNestTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: PetNest
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/PetNest.app/PetNest"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  PetNestUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PetNestUITests
+    dependencies:
+      - target: PetNest
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: PetNest
+schemes:
+  PetNest:
+    build:
+      targets:
+        PetNest: all
+        PetNestTests: [test]
+    test:
+      config: Debug
+      targets: [PetNestTests]
+  PetNestUI:
+    build:
+      targets:
+        PetNest: all
+        PetNestUITests: [test]
+    test:
+      config: Debug
+      targets: [PetNestUITests]
